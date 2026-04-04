@@ -27,6 +27,8 @@ services:
       - MARIADB_PASSWORD=${MARIADB_PASSWORD}
     volumes:
       - ./public/img:/var/public/img
+    networks:
+      - theSimsDen-backend
 
 volumes:
   mariadb_data:
