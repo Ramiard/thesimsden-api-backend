@@ -1,0 +1,25 @@
+﻿services:
+  database:
+    container_name: theSimsDen-mariadb
+    image: thesimsden-mariadb-image
+    build:
+      context: ./database/
+    environment:
+      - MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
+      - MARIADB_DATABASE=${MARIADB_DATABASE}
+      - MARIADB_USER=${MARIADB_USER}
+      - MARIADB_PASSWORD=${MARIADB_PASSWORD}
+      - MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=${MARIADB_ALLOW_EMPTY_ROOT_PASSWORD}
+      - MARIADB_RANDOM_ROOT_PASSWORD=${MARIADB_RANDOM_ROOT_PASSWORD}
+      - MARIADB_AUTO_UPGRADE=${MARIADB_AUTO_UPGRADE}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - theSimsDen-backend
+
+volumes:
+  mariadb_data:
+    name: mariadb_data
+
+networks:
+  theSimsDen-backend:

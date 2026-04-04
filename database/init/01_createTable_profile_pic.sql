@@ -1,0 +1,4 @@
+﻿CREATE TABLE profile_pic (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    picture_path VARCHAR(500) NOT NULL UNIQUE
+);
