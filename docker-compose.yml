@@ -25,6 +25,8 @@ services:
       - MARIADB_DATABASE=${MARIADB_DATABASE}
       - MARIADB_USER=${MARIADB_USER}
       - MARIADB_PASSWORD=${MARIADB_PASSWORD}
+    volumes:
+      - ./public/img:/var/public/img
 
 volumes:
   mariadb_data:
