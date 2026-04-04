@@ -1,4 +1,4 @@
-﻿services:
+services:
   database:
     container_name: theSimsDen-mariadb
     image: thesimsden-mariadb-image
@@ -16,6 +16,9 @@
       - mariadb_data:/var/lib/mysql
     networks:
       - theSimsDen-backend
+
+  backend:
+    container_name: theSimsDen-backend
 
 volumes:
   mariadb_data:
