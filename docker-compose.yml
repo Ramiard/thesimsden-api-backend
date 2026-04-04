@@ -21,6 +21,10 @@ services:
     container_name: theSimsDen-backend
     build:
       context: ./src
+    environment:
+      - MARIADB_DATABASE=${MARIADB_DATABASE}
+      - MARIADB_USER=${MARIADB_USER}
+      - MARIADB_PASSWORD=${MARIADB_PASSWORD}
 
 volumes:
   mariadb_data:
