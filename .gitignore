@@ -8,3 +8,8 @@
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+# .env file with environment variables
+.env
+# IDE specific files (vscode and jetbrains)
+.vscode/
+.idea/

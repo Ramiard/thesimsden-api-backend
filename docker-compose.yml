@@ -1,4 +1,4 @@
-﻿services:
+services:
   database:
     container_name: theSimsDen-mariadb
     image: thesimsden-mariadb-image
@@ -17,9 +17,30 @@
     networks:
       - theSimsDen-backend
 
+  backend:
+    container_name: theSimsDen-backend
+    build:
+      context: ./TheSimsDen-backend/
+    environment:
+      - MARIADB_DATABASE=${MARIADB_DATABASE}
+      - MARIADB_USER=${MARIADB_USER}
+      - MARIADB_PASSWORD=${MARIADB_PASSWORD}
+    volumes:
+      - ./TheSimsDen-backend/src:/var/www/html/src
+      - ./TheSimsDen-backend/public:/var/www/html/public
+      - api_uploads:/var/www/html/public/img/games
+    networks:
+      - theSimsDen-backend
+      - theSimsDen-frontend
+    depends_on:
+      - database
+
 volumes:
   mariadb_data:
     name: mariadb_data
+  api_uploads:
+    name: api_uploads
 
 networks:
   theSimsDen-backend:
+  theSimsDen-frontend:
