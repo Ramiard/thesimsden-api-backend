@@ -1,0 +1,8 @@
+﻿RewriteEngine on
+
+# Make an Apache rewrite rule to redirect all requests to index.php (if the file/directory doesn't exist)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Rewrite all other requests to index.php (QSA preserve the parameters, L means it's the last rule)
+RewriteRule ^(.*)$ /index.php [QSA,L]
