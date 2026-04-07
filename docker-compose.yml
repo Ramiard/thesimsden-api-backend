@@ -20,14 +20,15 @@ services:
   backend:
     container_name: theSimsDen-backend
     build:
-      context: ./TheSimsDen-backend/
+      context: ./
     environment:
+      - DATABASE_HOST=${DATABASE_HOST}
       - MARIADB_DATABASE=${MARIADB_DATABASE}
       - MARIADB_USER=${MARIADB_USER}
       - MARIADB_PASSWORD=${MARIADB_PASSWORD}
     volumes:
-      - ./TheSimsDen-backend/src:/var/www/html/src
-      - ./TheSimsDen-backend/public:/var/www/html/public
+      - ./src:/var/www/html/src
+      - ./public:/var/www/html/public
       - api_uploads:/var/www/html/public/img/games
     networks:
       - theSimsDen-backend
