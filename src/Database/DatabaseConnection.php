@@ -23,7 +23,7 @@ class DatabaseConnection {
             $password = getenv('MARIADB_PASSWORD');
 
             // Create the PDO object to connect to the mariaDB(mySQL) database
-            self::$pdo = new PDO("mysql:host=" . $host . ";dbname=" . $dbname . ";charset=utf8", $username, $password);
+            self::$pdo = new PDO("mysql:host=" . $host . ";dbname=" . $dbname . ";charset=utf8mb4", $username, $password);
 
             // Set the error mode to exceptions (if not set, PDO will fail withou saying anything)
             self::$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
