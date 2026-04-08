@@ -1,4 +1,7 @@
 <?php
+// Load the Composer autoloader (to load classes without needing alot of REQUIRE_ONCE)
+require_once __DIR__ . "/../vendor/autoload.php";
+
 header("Content-Type: application/json; charset=UTF-8");
 // Get the request and parse the URI and method
 $request = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
@@ -81,6 +84,13 @@ switch ($request) {
 
     case "/login" :
         // TODO: Implement the authentication logic (login.php)
+        if ($method == "POST") {
+            // Call the AuthController to proccess the login
+            $authController = new \App\Controller\AuthController();
+            $authController->login();
+        } else  {
+            http_response_code(405);
+        }
         break;
 
     case "/register" :
