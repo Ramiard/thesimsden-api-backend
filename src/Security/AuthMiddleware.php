@@ -35,6 +35,24 @@ class AuthMiddleware {
         return null;
     }
 
+    // public static method to make a JWT Token payload
+    public static function generate_token_payload(int $userId, string $userRole): string {
+        // Generate the new JWT Token
+        $secretKey = getenv('JWT_SECRET');
+        $issuedAt = time();
+        // Set the expiration delay to 1hour (3600sec)
+        $expirationTime = $issuedAt + 3600;
+
+        $payload = [
+            "sub" => $userId,
+            "role" => $userRole,
+            "iat" => $issuedAt,
+            "exp" => $expirationTime
+        ];
+
+        return JWT::encode($payload, $secretKey, 'HS256');
+    }
+
     // Simply check if the user is connected (no need to check if Id is valid)
     public static function is_connected() : bool {
         // If there is a valid JWT token, the user is connected

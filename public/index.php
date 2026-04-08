@@ -94,7 +94,13 @@ switch ($request) {
         break;
 
     case "/register" :
-        // TODO: Implement the authentication logic (register.php)
+        if ($method == "POST") {
+            // Call the AuthController to process the registration
+            $authController = new \App\Controller\AuthController();
+            $authController->register();
+        } else {
+            http_response_code(405);
+        }
         break;
 
     case "/logout" :
