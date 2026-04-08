@@ -13,3 +13,6 @@
 # IDE specific files (vscode and jetbrains)
 .vscode/
 .idea/
+# Composer dependencies
+/vendor/
+composer.lock
