@@ -1,8 +1,10 @@
 <?php
 
 namespace App\Controller;
+use App\Model\UserAccount;
 use App\Repository\UserAccountRepository;
 use App\Repository\ProfilePicRepository;
+use App\Security\AuthMiddleware;
 use Firebase\JWT\JWT;
 
 class AuthController {
@@ -33,20 +35,7 @@ class AuthController {
         // If the user account is found and the password hash correspond to the given password we create his JWT Token
         if ($userAccount && password_verify($password, $userAccount->getPasswordHash())) {
             // Generate the new JWT Token
-            $secretKey = getenv('JWT_SECRET');
-            $issuedAt = time();
-            // Set the expiration delay to 1hour (3600sec)
-            $expirationTime = $issuedAt + 3600;
-
-            $payload = [
-                "sub" => $userAccount->getId(),
-                "role" => $userAccount->getUserRole()->value,
-                "iat" => $issuedAt,
-                "exp" => $expirationTime
-            ];
-
-            $jwt = JWT::encode($payload, $secretKey, 'HS256');
-
+            $jwt = AuthMiddleware::generate_token_payload($userAccount->getId(), $userAccount->getUserRole()->value);
 
             // Get the ProfilePic to get the path
             $profilePicRepository = new ProfilePicRepository();
@@ -76,4 +65,94 @@ class AuthController {
             echo json_encode(["error" => "Nom d'utilisateur / Email ou le mot de passe est incorrect"]);
         }
     }
+
+    public function register() : void {
+        // Get the json form value
+        $json = file_get_contents("php://input");
+        $input = json_decode($json, true);
+        // Check if the json is valid and contains needed infos
+        if ($input === null ) {
+            http_response_code(400);
+            echo json_encode(["error" => "Formulaire d'inscription invalide"]);
+
+        } elseif (!isset($input['email']) || !isset($input['username']) || !isset($input['password']) || !isset($input['confirmPassword'])) {
+            http_response_code(400);
+            echo json_encode(["error" => "Assurez vous que tous les champs soient remplis"]);
+
+        } else {
+            $userAccountRepository = new UserAccountRepository();
+            // Get each datas
+            $email = trim($input['email']);
+            $username = trim($input['username']);
+            $password = $input['password'];
+            $confirmPassword = $input['confirmPassword'];
+
+            // Validate each data
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                http_response_code(400);
+                echo json_encode(["error" => "Champ Email non valide"]);
+            } elseif (strlen($username) < 5 || strlen($username) > 30) {
+                http_response_code(400);
+                echo json_encode(["error" => "Le nom d'utilisateur doit faire entre 5 et 30 caractères"]);
+            } elseif (strlen($password) < 8) {
+                http_response_code(400);
+                echo json_encode(["error" => "Le mot de passe doit faire un minimum de 8 caractères"]);
+            } elseif ($confirmPassword !== $password) {
+                http_response_code(400);
+                echo json_encode(["error" => "Les deux mot de passe ne correspondent pas"]);
+            } elseif ($userAccountRepository->findByEmail($email) !== null) {
+                http_response_code(409); // Conflict
+                echo json_encode(["error" => "Cet email est déjà utilisé"]);
+            } elseif ($userAccountRepository->findByUsername($username) !== null) {
+                http_response_code(409);
+                echo json_encode(["error" => "Ce nom d'utilisateur est déjà utilisé"]);
+            } else {
+                // If everything is valid, we create the new UserAccount object and then call the UserAccountRepository->insert()
+                $hashed_password = password_hash($password, PASSWORD_BCRYPT);
+                $userAccount = new UserAccount($username, $email, $hashed_password);
+                $userAccountRepository->insert($userAccount);
+
+                // Check if an ID is now associated to the UserAccount object. If yes, the user_account has been created
+                if ($userAccount->getId() !== null) {
+
+                    // Initialize the new JWT Token
+                    $jwt = AuthMiddleware::generate_token_payload($userAccount->getId(), $userAccount->getUserRole()->value);
+
+                    // Get the ProfilePic to get the path
+                    $profilePicRepository = new ProfilePicRepository();
+                    $profilePic = $profilePicRepository->findById($userAccount->getIdProfilePic());
+                    $profilePicPath = null;
+                    if ($profilePic) {
+                        $profilePicPath = $profilePic->getPicturePath();
+                    } else {
+                        $profilePicPath = $profilePicRepository->findById(1)->getPicturePath();
+                    }
+
+//                     Unlock the welcome Achievement for the user
+//                     TODO: Implement the AchievementService
+//                    $achievementService = new AchievementService();
+//                    $achievementService->unlockWelcomeAchievement($userAccount->getId());
+
+                    http_response_code(201);
+                    echo json_encode([
+                        "message" => "Inscription réussie",
+                        "token" => $jwt,
+                        "expires_in" => 3600,
+                        "user" => [
+                            "id" => $userAccount->getId(),
+                            "username" => $userAccount->getUsername(),
+                            "role" => $userAccount->getUserRole()->value,
+                            "profile_pic" => $profilePicPath
+                        ],
+                    ]);
+
+
+                } else {
+                    http_response_code(500);
+                    echo json_encode(["error" => "Une erreur est survenue lors du processus d'inscription"]);
+                }
+            }
+        }
+    }
+
 }
