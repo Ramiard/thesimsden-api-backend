@@ -1,4 +1,6 @@
 <?php
+
+namespace App\Enum;
 enum PegiAge: string {
     case PEGI_3 = '3';
     case PEGI_7 = '7';

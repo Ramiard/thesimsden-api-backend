@@ -1,5 +1,5 @@
 <?php
-
+namespace App\Model;
 class PegiDescriptor {
     // ATTRIBUTES
     private ?int $id = null;

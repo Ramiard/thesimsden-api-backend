@@ -1,8 +1,8 @@
 <?php
-
-require_once __DIR__ . '/../Database/DatabaseConnection.php';
-require_once __DIR__ . '/../Model/UserAccount.php';
-require_once __DIR__ . '/../Enum/UserRole.php';
+namespace App\Repository;
+use App\Database\DatabaseConnection;
+use App\Model\UserAccount;
+use App\Enum\UserRole;
 
 class UserAccountRepository {
     // ATTRIBUTES

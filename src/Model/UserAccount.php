@@ -1,5 +1,5 @@
 ﻿<?php
-
+namespace App\Model;
 class UserAccount {
     // ATTRIBUTES
     private ?int $id = null; // Is equal to null by default, because when we create a user (to INSERT if after) we don't know his id yet

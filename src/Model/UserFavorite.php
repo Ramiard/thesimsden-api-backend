@@ -1,5 +1,5 @@
 <?php
-
+namespace App\Model;
 class UserFavorite {
     // ATTRIBUTES
     private int $idUser;

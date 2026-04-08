@@ -1,5 +1,5 @@
 <?php
-
+namespace App\Model;
 class GameMedia {
     // ATTRIBUTES
     private ?int $id = null;

@@ -1,9 +1,9 @@
 <?php
-
-require_once __DIR__ . '/../Database/DatabaseConnection.php';
-require_once __DIR__ . '/../Model/Game.php';
-require_once __DIR__ . '/../Enum/GameType.php';
-require_once __DIR__ . '/../Enum/PegiAge.php';
+namespace App\Repository;
+use App\Database\DatabaseConnection;
+use App\Model\Game;
+use App\Enum\GameType;
+use App\Enum\PegiAge;
 
 class GameRepository {
     // ATTRIBUTES

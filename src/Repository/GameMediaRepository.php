@@ -1,7 +1,7 @@
 <?php
-
-require_once __DIR__ . '/../Database/DatabaseConnection.php';
-require_once __DIR__ . '/../Model/GameMedia.php';
+namespace App\Repository;
+use App\Database\DatabaseConnection;
+use App\Model\GameMedia;
 
 class GameMediaRepository {
     // ATTRIBUTES

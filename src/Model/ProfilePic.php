@@ -1,5 +1,5 @@
 ﻿<?php
-
+namespace App\Model;
 class ProfilePic {
     // ATTRIBUTES
     private ?int $id = null; // Is equal to null by default, because when we create a profile_pic (to INSERT it after) we don't know his id yet
