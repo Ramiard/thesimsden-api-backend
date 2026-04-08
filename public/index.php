@@ -1,14 +1,62 @@
 <?php
-//header("Content-Type: application/json; charset=UTF-8");
+header("Content-Type: application/json; charset=UTF-8");
 // Get the request and parse the URI and method
 $request = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
 $method = $_SERVER["REQUEST_METHOD"];
 
-echo "URL Requested [" . $request . "] -> " . $method;
-
-// Statics routes (no parameters)
 switch ($request) {
-    case "/api/games" :
+    case "/profile" :
+        if ($method == "GET") {
+            // Will return his self profile
+            // TODO: Implement the return of the current user profile (Separate the backend code from profile.php)
+            // If not connected (use JWT), will return 401 Forbidden with {"error": "Non authentifié"}
+        } elseif ($method == "DELETE") {
+            // Will delete the selected profile
+            // TODO: Implement the deletion of the selected profile (Seperate the backend code from globalDashboard.php)
+            // IF not admin, not connected (use JWT) or himself, will return an error
+        } else {
+            http_response_code(405);
+        }
+        break;
+
+    case "/users/role" :
+        if ($method == "PATCH") {
+            // Change the role of the user
+            // TODO: Implement the change of the user role (Separate the backend code from globalDashboard.php)
+            // IF not admin, not connected (use JWT) or himself , will return an error
+        } else {
+            http_response_code(405);
+        }
+        break;
+
+    case "/favorites" :
+        if ($method == "GET") {
+            // Return all the favorites of the user
+            // TODO: Implement the return of all favorites related to a user id (Seperate the backend code from favoriteList.php)
+            // Check if connected (use JWT) and if himself, else return an error
+        } elseif ($method == "POST" ) {
+            // Add the selected game to the user favorites
+            // TODO: Implement the add of the game as favorite to the related user id (Seperate the backend code from favorite.php)
+            // Check if connected (use JWT), not already in favorite else return error
+        } elseif ($method == "DELETE" ) {
+            // Remove the selected game from the user favorites
+            // TODO: Implement the add of the game as favorite to the related user id (Seperate the backend code from favorite.php)
+            // Check if connected (use JWT), is in favorite else return error
+        } else {
+            http_response_code(405);
+        }
+        break;
+
+    case "/achievements" :
+        if ($method == "POST") {
+            // Unlock the achievement for the user
+            // TODO: Implement the unlock of the motherlode achievement for the user (Seperate the backend code from unlockMotherlode.php)
+        } else {
+            http_response_code(405);
+        }
+        break;
+
+    case "/games" :
         if ($method == "GET") {
             // Check if we want to get 1 game of all of them
             if (isset($_GET['id']) && filter_var($_GET['id'], FILTER_VALIDATE_INT)) {
@@ -31,23 +79,18 @@ switch ($request) {
         }
         break;
 
-    case "/api/login" :
+    case "/login" :
         // TODO: Implement the authentication logic (login.php)
         break;
 
-    case "/api/register" :
+    case "/register" :
         // TODO: Implement the authentication logic (register.php)
         break;
 
-    case "/api/logout" :
+    case "/logout" :
         // TODO: Implement the authentication logic (logout.php)
         break;
 
-    // Rest to implement :
-    // - Get self profile
-    // - Delete user account
-    // - Change user role (admin <-> user)
-    // - Get all user favorites
-    // - Add/Delete a game favorite
-    // - Motherlode achievement
+    default:
+        http_response_code(404);
 }
