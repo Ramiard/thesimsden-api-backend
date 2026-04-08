@@ -1,5 +1,7 @@
 ﻿<?php
 namespace App\Model;
+use DateTime;
+
 class UserAchievement {
     // ATTRIBUTES
     private int $idUser;

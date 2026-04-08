@@ -1,5 +1,8 @@
 <?php
 namespace App\Model;
+use App\Enum\GameType;
+use App\Enum\PegiAge;
+
 class Game {
     // ATTRIBUTES
     private ?int $id = null; // Is equal to null by default, because when we create a game (to INSERT it after) we don't know his id yet

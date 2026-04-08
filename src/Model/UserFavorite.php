@@ -1,5 +1,7 @@
 <?php
 namespace App\Model;
+use DateTime;
+
 class UserFavorite {
     // ATTRIBUTES
     private int $idUser;

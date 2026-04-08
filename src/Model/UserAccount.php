@@ -1,5 +1,8 @@
 ﻿<?php
 namespace App\Model;
+use App\Enum\UserRole;
+use DateTime;
+
 class UserAccount {
     // ATTRIBUTES
     private ?int $id = null; // Is equal to null by default, because when we create a user (to INSERT if after) we don't know his id yet

@@ -2,6 +2,8 @@
 namespace App\Repository;
 use App\Database\DatabaseConnection;
 use App\Model\GameMedia;
+use PDO;
+
 
 class GameMediaRepository {
     // ATTRIBUTES

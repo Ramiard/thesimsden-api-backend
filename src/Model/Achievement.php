@@ -1,6 +1,8 @@
 ﻿<?php
 
 namespace App\Model;
+use DateTime;
+
 class Achievement {
     // ATTRIBUTES
     private ?int $id = null; // Is equal to null by default, because when we create an achievement (to INSERT it after) we don't know his id yet

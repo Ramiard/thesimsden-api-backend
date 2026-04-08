@@ -2,6 +2,8 @@
 namespace App\Repository;
 use App\Database\DatabaseConnection;
 use App\Model\PegiDescriptor;
+use LogicException;
+use PDO;
 
 class PegiDescriptorRepository {
     // ATTRIBUTES

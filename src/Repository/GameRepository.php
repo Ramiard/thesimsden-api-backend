@@ -4,6 +4,7 @@ use App\Database\DatabaseConnection;
 use App\Model\Game;
 use App\Enum\GameType;
 use App\Enum\PegiAge;
+use PDO;
 
 class GameRepository {
     // ATTRIBUTES

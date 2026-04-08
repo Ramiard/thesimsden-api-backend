@@ -3,6 +3,7 @@
 namespace App\Repository;
 use App\Database\DatabaseConnection;
 use App\Model\UserFavorite;
+use PDO;
 
 class UserFavoriteRepository {
     // ATTRIBUTES

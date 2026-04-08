@@ -3,6 +3,8 @@ namespace App\Repository;
 use App\Database\DatabaseConnection;
 use App\Model\UserAccount;
 use App\Enum\UserRole;
+use DateTime;
+use PDO;
 
 class UserAccountRepository {
     // ATTRIBUTES
