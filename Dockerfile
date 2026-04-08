@@ -20,6 +20,7 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 # Update the apache configuration to use the new document root (using sed to replace the default document root with the new one)
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
 RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf
+RUN sed -i '/<Directory ${APACHE_DOCUMENT_ROOT}>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
 
 # Copy our src/ and public/ folders to the container
 COPY src/ /var/www/html/src/
