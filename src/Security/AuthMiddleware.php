@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Security;
+use App\Enum\UserRole;
+use App\Repository\UserAccountRepository;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
@@ -41,10 +43,14 @@ class AuthMiddleware {
 
     // Check if the user is connected and has 'admin' as user_role
     public static function is_admin() : bool {
-        $payload = self::get_token_payload();
-        // Check if the payload contains 'role' as 'admin'
-        if ($payload !== null && isset($payload->role) && $payload->role == "admin"){
-            return true;
+        $token = self::get_token_payload();
+        if ($token && $token->sub){
+            $userAccountRepository = new UserAccountRepository();
+            $user =  $userAccountRepository->findById($token->sub);
+            if ($user) {
+                return $user->getUserRole() == UserRole::ADMIN;
+            }
+            return false;
         }
         return false;
     }
