@@ -13,9 +13,7 @@ switch ($request) {
         if ($method == "GET") {
             $profileController->get();
         } elseif ($method == "DELETE") {
-            // Will delete the selected profile
-            // TODO: Implement the deletion of the selected profile (Seperate the backend code from globalDashboard.php)
-            // IF not admin, not connected (use JWT) or himself, will return an error
+            $profileController->delete();
         } else {
             http_response_code(405);
         }

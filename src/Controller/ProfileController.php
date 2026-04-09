@@ -1,7 +1,7 @@
 <?php
 namespace App\Controller;
 
-use App\Model\UserFavorite;
+use App\Enum\UserRole;
 use App\Repository\AchievementRepository;
 use App\Repository\GameRepository;
 use App\Repository\ProfilePicRepository;
@@ -86,7 +86,7 @@ class ProfileController {
         }
 
         // Now make the json response
-        http_response_code(302);
+        http_response_code(200);
         echo json_encode([
             "message" => "Données de l'utilisateur [Id " . $targetId . '] trouvées',
             "profile" => [
@@ -101,5 +101,54 @@ class ProfileController {
                 "achievements" => $parsedAchievement,
             ],
         ]);
+    }
+    // [DELETE] Will delete the user with the ID given (only if the asker is admin and does not ask for himself or for another admin)
+    public function delete() : void {
+        // First check if the user is an administrator
+        if (!AuthMiddleware::is_admin()) {
+            http_response_code(403); // Forbidden
+            echo json_encode(["error" => "Accès réservé aux administrateurs"]);
+            return;
+        }
+        // Check if an 'id' is given
+        $targetId = (isset($_GET['id']) && filter_var($_GET['id'], FILTER_VALIDATE_INT)) ? (int)$_GET['id'] : null;
+        if ($targetId == null) {
+            http_response_code(400);
+            echo json_encode(["error" => "Requête invalide"]);
+            return;
+        }
+        // Next check that he dont want to delete himself
+        if ($targetId == AuthMiddleware::get_user_id()) {
+            http_response_code(409); // Conflict
+            echo json_encode(["error" => "Il est impossible de supprimer votre propre compte"]);
+            return;
+        }
+
+        // Check if the target user exists
+        $userRepo = new UserAccountRepository();
+        $userToDelete = $userRepo->findById($targetId);
+        if (!$userToDelete) {
+            http_response_code(400);
+            echo json_encode(["error" => "Requête invalide"]);
+            return;
+        }
+
+        // Check that he dont want to delete another admin
+        if ($userToDelete->getUserRole() == UserRole::ADMIN) {
+            http_response_code(409); // Conflict
+            echo json_encode(["error" => "Il est impossible de supprimer un autre administrateur"]);
+            return;
+        }
+
+        // Delete the user
+        $userRepo->delete($targetId);
+
+        http_response_code(200);
+        echo json_encode(["message" => "L'utilisateur [ID " . $targetId . "] a été supprimé avec succès"]);
+
+//       Unlock the 'Faucheuse' achievement for the admin
+//       TODO: Implement the AchievementService to unlock the Achievement
+//       $achievementService = new AchievementService();
+//       $achievementService->unlockSpecificAchievement((int)$_SESSION['userId'], "Faucheuse");
     }
 }
