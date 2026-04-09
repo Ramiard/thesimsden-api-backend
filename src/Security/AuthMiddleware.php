@@ -28,7 +28,7 @@ class AuthMiddleware {
                 return JWT::decode($token, new Key($secretKey, 'HS256'));
             } catch (\Exception $exception) {
                 // The token is invalid or expired
-                error_log($exception->getMessage());
+                error_log("GET JWT TOKEN FAILED : " . $exception->getMessage());
                 return null;
             }
         }
