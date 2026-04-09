@@ -14,6 +14,8 @@ switch ($request) {
             $profileController->get();
         } elseif ($method == "DELETE") {
             $profileController->delete();
+        } elseif ($method == "PATCH") {
+            $profileController->patch();
         } else {
             http_response_code(405);
         }

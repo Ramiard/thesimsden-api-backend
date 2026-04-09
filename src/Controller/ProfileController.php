@@ -151,4 +151,159 @@ class ProfileController {
 //       $achievementService = new AchievementService();
 //       $achievementService->unlockSpecificAchievement((int)$_SESSION['userId'], "Faucheuse");
     }
+
+    public function patch() : void {
+        // First check if the user is connected
+        if (!AuthMiddleware::is_connected()) {
+            http_response_code(401); // Unauthorized
+            echo json_encode(["error" => "Authentification requise"]);
+            return;
+        }
+
+        // Get the user
+        $userid = AuthMiddleware::get_user_id();
+        $userRepo = new UserAccountRepository();
+        $user = $userRepo->findById($userid);
+
+        // Check that the user exist
+        if (!$user) {
+            http_response_code(400); // Bad request
+            echo json_encode(["error" => "Requête invalide"]);
+            return;
+        }
+
+        // Get the JSON data
+        $json = file_get_contents("php://input");
+        $input = json_decode($json, true);
+        if ($input === null) {
+            http_response_code(400); // Bad request
+            echo json_encode(["error" => "Données JSON invalides"]);
+            return;
+        }
+
+        // Checks Updates
+        // 1. Profile Pic
+        if (isset($input['newProfilePicId']) && filter_var($input['newProfilePicId'], FILTER_VALIDATE_INT)) {
+            $newProfilePicId = (int)$input['newProfilePicId'];
+
+            if ($newProfilePicId <= 0) {
+                http_response_code(400); // Bad request
+                echo json_encode(["error" => "La photo de profil selectionnée est invalide"]);
+                return;
+            }
+            if ($newProfilePicId == $user->getIdProfilePic()) {
+                http_response_code(400); // Bad request
+                echo json_encode(["error" => "La photo de profil est la même que l'ancienne"]);
+                return;
+            }
+
+            // Try to get the profile pic
+            $profilePicRepo = new ProfilePicRepository();
+            $profilePic = $profilePicRepo->findById($newProfilePicId);
+            if (!$profilePic) {
+                http_response_code(404); // Not found
+                echo json_encode(["error" => "La photo de profil selectionnée est inexistante"]);
+                return;
+            }
+
+            // Set the profile pic to the user
+            $user->setIdProfilePic($profilePic->getId());
+            $userRepo->update($user);
+
+            http_response_code(200); // Ok
+            echo json_encode([
+                "message" => "La modification de la photo de profil à été appliquée avec succès",
+                "newPath" => $profilePic->getPicturePath()
+                ]);
+            return;
+        }
+        // 2. Username
+        if (isset($input['newUsername']) && $input['newUsername'] !== '') {
+            $newUsername = trim($input['newUsername']);
+
+            if ($user->getUsername() === $newUsername) {
+                http_response_code(400); // Bad request
+                echo json_encode(["error" => "Le nouveau nom d'utilisateur est le même que l'ancien"]);
+                return;
+            }
+            if (strlen($newUsername) < 5 || strlen($newUsername) > 30 ) {
+                http_response_code(400); // Bad request
+                echo json_encode(["error" => "Le nom d'utilisateur doit faire entre 5 et 30 caractères"]);
+                return;
+            }
+            if ($userRepo->findByUsername($newUsername) !== null) {
+                http_response_code(409); // Conflict
+                echo json_encode(["error" => "Le nom d'utilisateur est déjà utilisé"]);
+                return;
+            }
+
+            // Set the new username
+            $user->setUsername($newUsername);
+            $userRepo->update($user);
+
+            http_response_code(200); // OK
+            echo json_encode([
+                "message" => "La modification du nom d'utilisateur a été appliquée avec succès",
+                "newUsername" => $newUsername
+            ]);
+            return;
+        }
+        // 3. Email
+        if (isset($input['newEmail']) && $input['newEmail'] !== '') {
+            $newEmail = trim($input['newEmail']);
+
+            if ($user->getEmail() === $newEmail) {
+                http_response_code(400); // Bad request
+                echo json_encode(["error" => "Le nouveau courriel est le même que l'ancien"]);
+                return;
+            }
+            if (!filter_var($input['newEmail'], FILTER_VALIDATE_EMAIL)) {
+                http_response_code(400); // Bad request
+                echo json_encode(["error" => "Le courriel fourni n'est pas valide"]);
+                return;
+            }
+            if ($userRepo->findByEmail($newEmail) !== null ) {
+                http_response_code(409); // Conflict
+                echo json_encode(["error" => "Le courriel est déjà associé à un autre compte utilisateur"]);
+                return;
+            }
+
+            // Set the new Email
+            $user->setEmail($newEmail);
+            $userRepo->update($user);
+
+            http_response_code(200); // OK
+            echo json_encode([
+                "message" => "La modification du courriel a été appliquée avec succès"]);
+            return;
+        }
+        // 4. Password
+        if (isset($input['newPassword']) && $input['newPassword'] !== '' && isset($input['confirmNewPassword']) && $input['confirmNewPassword'] !== '') {
+            $newPassword = $input['newPassword'];
+            $passwordConfirm = $input['confirmNewPassword'];
+
+            if ($newPassword !== $passwordConfirm) {
+                http_response_code(400);
+                echo json_encode(["error" => "Les deux mots de passe ne correspondent pas"]);
+                return;
+            }
+            if (strlen($newPassword) < 8) {
+                http_response_code(400);
+                echo json_encode(["error" => "Le mot de passe doit faire un minimum de 8 caractères"]);
+                return;
+            }
+
+            // Set the new Password
+            $user->setPasswordHash(password_hash($newPassword, PASSWORD_BCRYPT));
+            $userRepo->update($user);
+
+            http_response_code(200);
+            echo json_encode(["message" => "La modification du mot de passe a été appliquée avec succès"]);
+            return;
+        }
+
+        // The request does not correspond to any parameters
+        http_response_code(400);
+        echo json_encode(["error" => "Requête invalide"]);
+    }
 }
