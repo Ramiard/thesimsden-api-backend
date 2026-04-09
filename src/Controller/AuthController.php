@@ -41,6 +41,34 @@ class AuthController {
         return;
     }
 
+    // Will refresh the JWT token for the user who asked for it
+    public function refresh() : void {
+        if (!AuthMiddleware::is_connected()) {
+            http_response_code(401);
+            echo json_encode(["error" => "Token invalide ou expiré. Veuillez vous reconnecter."]);
+            return;
+        }
+
+        $userId = AuthMiddleware::get_user_id();
+        $userRepo = new UserAccountRepository();
+        $user = $userRepo->findById($userId);
+        if (!$user) {
+            http_response_code(400);
+            echo json_encode(["error" => "Requête invalide"]);
+            return;
+        }
+
+        // Generate a new JWT token
+        $jwt = AuthMiddleware::generate_token_payload($userId, $user->getUserRole()->value);
+
+        http_response_code(200);
+        echo json_encode([
+            "message" => "Rafraichissement du token effectué avec succès",
+            "token" => $jwt,
+            "expires_in" => 3600
+        ]);
+    }
+
     public function login(): void {
         // Get the json form value
         $json = file_get_contents("php://input");

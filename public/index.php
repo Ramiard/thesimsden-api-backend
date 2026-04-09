@@ -90,6 +90,15 @@ switch ($request) {
         }
         break;
 
+    case "/auth/refresh" :
+        if ($method == "GET") {
+            $authController = new \App\Controller\AuthController();
+            $authController->refresh();
+        } else {
+            http_response_code(405);
+        }
+        break;
+
     case "/login" :
         // TODO: Implement the authentication logic (login.php)
         if ($method == "POST") {
