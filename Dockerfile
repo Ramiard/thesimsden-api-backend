@@ -4,7 +4,13 @@
 RUN docker-php-ext-install pdo pdo_mysql
 
 # Update and upgrade packages
-RUN apt-get update && apt-get upgrade -y
+RUN apt update && apt upgrade -y
+# Install Composer dependencies for JWT authentication then clean up cache to reduce image size
+RUN apt install -y git unzip
+RUN apt clean && rm -rf /var/lib/apt/lists/*
+
+# Add Composer(directly from the image) to get jwt-php package for JWT authentication after
+COPY --from=composer:2.9.5 /usr/bin/composer /usr/bin/composer
 
 # Enable apache mod_rewrite module (to redirect to index.php)
 RUN a2enmod rewrite
@@ -16,9 +22,21 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf
 RUN sed -i '/<Directory ${APACHE_DOCUMENT_ROOT}>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
 
+# Activate the php logging to the apache error log (to be able to see php errors in the apache logs)
+ENV PHP_INI_DIR=/usr/local/etc/php
+RUN cp "${PHP_INI_DIR}/php.ini-production" "${PHP_INI_DIR}/php.ini"
+RUN echo "log_errors = On" >> "${PHP_INI_DIR}/php.ini"
+RUN echo "error_log = /var/log/apache2/error.log" >> "${PHP_INI_DIR}/php.ini"
+
 # Copy our src/ and public/ folders to the container
 COPY src/ /var/www/html/src/
 COPY public/ /var/www/html/public/
+# Copy the composer.json file to the container to install dependencies
+COPY composer.json /var/www/html/composer.json
+
+# Install composer
+WORKDIR /var/www/html
+RUN composer install --no-dev --no-interaction --optimize-autoloader
 
 # Crete the directory that will contain the uploaded images and set permissions for the apache user 'www-data' to access
 RUN mkdir -p "/var/www/html/public/img/games"

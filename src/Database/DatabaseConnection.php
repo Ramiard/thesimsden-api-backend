@@ -1,7 +1,9 @@
 ﻿<?php
-
+namespace App\Database;
 // DatabaseConnection is a singleton that manage the connection to the database
 // it's a singleton because we only want one connection to the database
+use PDO;
+
 class DatabaseConnection {
     // ATTRIBUTES
     // Contain the unique instance of the PDO connection to the database
