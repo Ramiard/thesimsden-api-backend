@@ -9,14 +9,13 @@ $method = $_SERVER["REQUEST_METHOD"];
 
 switch ($request) {
     case "/profile" :
+        $profileController = new \App\Controller\ProfileController();
         if ($method == "GET") {
-            // Will return his self profile
-            // TODO: Implement the return of the current user profile (Separate the backend code from profile.php)
-            // If not connected (use JWT), will return 401 Forbidden with {"error": "Non authentifié"}
+            $profileController->get();
         } elseif ($method == "DELETE") {
-            // Will delete the selected profile
-            // TODO: Implement the deletion of the selected profile (Seperate the backend code from globalDashboard.php)
-            // IF not admin, not connected (use JWT) or himself, will return an error
+            $profileController->delete();
+        } elseif ($method == "PATCH") {
+            $profileController->patch();
         } else {
             http_response_code(405);
         }
