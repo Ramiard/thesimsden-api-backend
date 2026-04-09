@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 namespace App\Database;
 // DatabaseConnection is a singleton that manage the connection to the database
 // it's a singleton because we only want one connection to the database
