@@ -23,9 +23,8 @@ switch ($request) {
 
     case "/users/role" :
         if ($method == "PATCH") {
-            // Change the role of the user
-            // TODO: Implement the change of the user role (Separate the backend code from globalDashboard.php)
-            // IF not admin, not connected (use JWT) or himself , will return an error
+            $userController = new \App\Controller\UserController();
+            $userController->patchRole();
         } else {
             http_response_code(405);
         }
