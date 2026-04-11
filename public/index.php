@@ -58,23 +58,15 @@ switch ($request) {
         break;
 
     case "/games" :
+        $gameController = new \App\Controller\GameController();
         if ($method == "GET") {
-            // Check if we want to get 1 game of all of them
-            if (isset($_GET['id']) && filter_var($_GET['id'], FILTER_VALIDATE_INT)) {
-                // TODO: Implement the return of a specific Game (GameRepository -> findById() )
-                http_response_code(200);
-            } else {
-                // TODO: Implement the return of all the Game (GameRepository -> findAll() )
-                http_response_code(200);
-            }
+            $gameController->get();
         } elseif ($method == "POST") {
             // If it's a POST request, we try to create an Game
             // TODO: Implement the creation of a Game (Separate the backend code that is on gameDashboard.php)
         } elseif ($method == "DELETE") {
             // If it's a DELETE request, we try to delete an Game
-            if (isset($_GET['id']) && filter_var($_GET['id'], FILTER_VALIDATE_INT)) {
-                // TODO: Implement the deletion of an Game (Separate the backend code that is on globalDashboard.php)
-            }
+            // TODO: Implement the deletion of an Game (Separate the backend code that is on globalDashboard.php)
         } else {
             http_response_code(405);
         }
