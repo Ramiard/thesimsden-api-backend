@@ -109,6 +109,67 @@ class GameController {
         echo json_encode($gamesList);
     }
 
+    // [DELETE] /games?id=...
+    // Admin only
+    public function delete() : void {
+        // Check that the user is an admin
+        if (!AuthMiddleware::is_admin()) {
+            http_response_code(403); // Forbidden
+            echo json_encode(["error" => "Accès réservé aux administrateurs"]);
+            return;
+        }
+
+        // Check if 'id' is given and valid (an int)
+        if (!isset($_GET['id']) || !filter_var($_GET['id'], FILTER_VALIDATE_INT)) {
+            http_response_code(400); // Bad request
+            echo json_encode(["error" => "Id du jeu manquant on invalide"]);
+            return;
+        }
+
+        // Get the game and check that he exist
+        $gameRepo = new GameRepository();
+        $gameId = (int)$_GET['id'];
+        $game = $gameRepo->findById($gameId);
+
+        if ($game == null) {
+            http_response_code(400);
+            echo json_encode(["error" => "Requête invalide"]);
+            return;
+        }
+
+        // Now try to delete all attachements images(title,hero,gameMedias)
+        try {
+            $baseRoot = '/var/www/html/public';
+
+            // Delete hero and title images
+            $titlePicPath = $baseRoot . $game->getImageTitlePath();
+            $heroTitlePath = $baseRoot . $game->getImageHeroPath();
+            if (file_exists($titlePicPath)) unlink($titlePicPath);
+            if (file_exists($heroTitlePath)) unlink ($heroTitlePath);
+
+            // Delete game's medias
+            $gameMediaRepo = new GameMediaRepository();
+            $gameMedias = $gameMediaRepo->findByGameId($gameId);
+            if (!empty($gameMedias)) {
+                foreach ($gameMedias as $media) {
+                    $mediaPath = $baseRoot . $media->getFilePath();
+                    if (file_exists($mediaPath)) unlink($mediaPath);
+                }
+            }
+
+            // Delete the game in DB (will delete related users favorite and gamePegiDescriptor in cascade)
+            $gameRepo->delete($gameId);
+
+            http_response_code(200);
+            echo json_encode(["message" => "Le jeu [" . $game->getGameName() . "] à été supprimé avec succès"]);
+
+        } catch (\Exception $exception) {
+            error_log('Error while deleting the game [ID ' . $gameId . '] : ' . $exception->getMessage());
+            http_response_code(500);
+            echo json_encode(["error" => "Une erreur est survenue lors de la suppression du jeu [" . $game->getGameName() . "]"]);
+        }
+    }
+
     // [POST] /games
     // Admin only, used to create a game (need to send a multipart/form-data)
     public function post() : void {

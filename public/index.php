@@ -64,8 +64,7 @@ switch ($request) {
         } elseif ($method == "POST") {
             $gameController->post();
         } elseif ($method == "DELETE") {
-            // If it's a DELETE request, we try to delete an Game
-            // TODO: Implement the deletion of an Game (Separate the backend code that is on globalDashboard.php)
+            $gameController->delete();
         } else {
             http_response_code(405);
         }
