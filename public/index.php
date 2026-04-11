@@ -62,8 +62,7 @@ switch ($request) {
         if ($method == "GET") {
             $gameController->get();
         } elseif ($method == "POST") {
-            // If it's a POST request, we try to create an Game
-            // TODO: Implement the creation of a Game (Separate the backend code that is on gameDashboard.php)
+            $gameController->post();
         } elseif ($method == "DELETE") {
             // If it's a DELETE request, we try to delete an Game
             // TODO: Implement the deletion of an Game (Separate the backend code that is on globalDashboard.php)
