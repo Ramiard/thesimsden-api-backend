@@ -99,7 +99,6 @@ switch ($request) {
         break;
 
     case "/login" :
-        // TODO: Implement the authentication logic (login.php)
         if ($method == "POST") {
             // Call the AuthController to proccess the login
             $authController = new \App\Controller\AuthController();

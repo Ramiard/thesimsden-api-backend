@@ -8,6 +8,7 @@ use App\Security\AuthMiddleware;
 
 class UserController {
 
+    // [PATCH] /users/role?id=...
     public function patchRole() : void {
         // Check that the user is admin
         if (!AuthMiddleware::is_admin()) {

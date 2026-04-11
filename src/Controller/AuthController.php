@@ -8,6 +8,7 @@ use App\Security\AuthMiddleware;
 
 // Return basic infos to the user that asked it
 class AuthController {
+    // [GET] /auth/me
     public function me() : void {
         // First check if the user is connected
         if (!AuthMiddleware::is_connected()) {
@@ -41,6 +42,7 @@ class AuthController {
         return;
     }
 
+    // [GET] /auth/refresh
     // Will refresh the JWT token for the user who asked for it
     public function refresh() : void {
         if (!AuthMiddleware::is_connected()) {
@@ -69,6 +71,7 @@ class AuthController {
         ]);
     }
 
+    // [POST] /login
     public function login(): void {
         // Get the json form value
         $json = file_get_contents("php://input");
@@ -127,6 +130,7 @@ class AuthController {
         }
     }
 
+    // [POST] /register
     public function register() : void {
         // Get the json form value
         $json = file_get_contents("php://input");

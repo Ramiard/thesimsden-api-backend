@@ -10,7 +10,8 @@ use App\Repository\UserFavoriteRepository;
 use App\Security\AuthMiddleware;
 
 class ProfileController {
-    // [GET] With Id (a particular profile), without (your self profile)
+    // [GET] /profile OR /profile?id=...
+    // With a given Id (a particular profile), without (your self profile)
     public function get() : void {
         // First check if the user is connected
         if (!AuthMiddleware::is_connected()) {
@@ -102,7 +103,8 @@ class ProfileController {
             ],
         ]);
     }
-    // [DELETE] Will delete the user with the ID given (only if the asker is admin and does not ask for himself or for another admin)
+    // [DELETE] /profile?id=...
+    // Will delete the user with the ID given (only if the asker is admin and does not ask for himself or for another admin)
     public function delete() : void {
         // First check if the user is an administrator
         if (!AuthMiddleware::is_admin()) {
@@ -152,6 +154,8 @@ class ProfileController {
 //       $achievementService->unlockSpecificAchievement((int)$_SESSION['userId'], "Faucheuse");
     }
 
+    // [PATCH] /profile
+    // Allow a user to update his "username", "email", "profile_pic", "password"
     public function patch() : void {
         // First check if the user is connected
         if (!AuthMiddleware::is_connected()) {
