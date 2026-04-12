@@ -113,7 +113,7 @@ class FavoriteController {
         $playtimeHours = isset($input['playtimeHours']) ? filter_var($input['playtimeHours'], FILTER_VALIDATE_INT) : false;
         if ($playtimeHours === false || $playtimeHours < 0 ) {
             http_response_code(400);
-            echo json_encode(["error" => 'Le champ "playtimeHours" est requis et doit être supérieur à 0']);
+            echo json_encode(["error" => 'Le champ "playtimeHours" est requis et doit être supérieur ou égal à 0']);
             return;
         }
 
