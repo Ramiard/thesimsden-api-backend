@@ -82,7 +82,7 @@ class ProfileController {
                 'achievementName' => $achievement->getAchievementName(),
                 'achievementDesc' => $achievement->getAchievementDesc(),
                 'iconPath' => $achievement->getIconPath(),
-                'unlockedAt' => $achievement->getUnlockedAt()
+                'unlockedAt' => $achievement->getUnlockedAt() ? $achievement->getUnlockedAt()->format('d/m/Y') : null
             ];
         }
 
