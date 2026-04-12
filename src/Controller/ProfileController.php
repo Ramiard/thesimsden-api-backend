@@ -8,6 +8,7 @@ use App\Repository\ProfilePicRepository;
 use App\Repository\UserAccountRepository;
 use App\Repository\UserFavoriteRepository;
 use App\Security\AuthMiddleware;
+use App\Service\AchievementService;
 
 class ProfileController {
     // [GET] /profile OR /profile?id=...
@@ -82,7 +83,7 @@ class ProfileController {
                 'achievementName' => $achievement->getAchievementName(),
                 'achievementDesc' => $achievement->getAchievementDesc(),
                 'iconPath' => $achievement->getIconPath(),
-                'unlockedAt' => $achievement->getUnlockedAt()
+                'unlockedAt' => $achievement->getUnlockedAt() ? $achievement->getUnlockedAt()->format('d/m/Y') : null
             ];
         }
 
@@ -149,9 +150,8 @@ class ProfileController {
         echo json_encode(["message" => "L'utilisateur [ID " . $targetId . "] a été supprimé avec succès"]);
 
 //       Unlock the 'Faucheuse' achievement for the admin
-//       TODO: Implement the AchievementService to unlock the Achievement
-//       $achievementService = new AchievementService();
-//       $achievementService->unlockSpecificAchievement((int)$_SESSION['userId'], "Faucheuse");
+       $achievementService = new AchievementService();
+       $achievementService->unlockSpecificAchievement(AuthMiddleware::get_user_id(), "Faucheuse");
     }
 
     // [PATCH] /profile

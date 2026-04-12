@@ -5,6 +5,7 @@ use App\Model\UserAccount;
 use App\Repository\UserAccountRepository;
 use App\Repository\ProfilePicRepository;
 use App\Security\AuthMiddleware;
+use App\Service\AchievementService;
 
 // Return basic infos to the user that asked it
 class AuthController {
@@ -193,10 +194,8 @@ class AuthController {
                         $profilePicPath = $profilePicRepository->findById(1)->getPicturePath();
                     }
 
-//                     Unlock the welcome Achievement for the user
-//                     TODO: Implement the AchievementService
-//                    $achievementService = new AchievementService();
-//                    $achievementService->unlockWelcomeAchievement($userAccount->getId());
+                    $achievementService = new AchievementService();
+                    $achievementService->unlockWelcomeAchievement($userAccount->getId());
 
                     http_response_code(201);
                     echo json_encode([

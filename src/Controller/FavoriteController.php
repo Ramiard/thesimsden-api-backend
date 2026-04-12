@@ -7,6 +7,7 @@ use App\Repository\GameRepository;
 use App\Repository\UserAccountRepository;
 use App\Repository\UserFavoriteRepository;
 use App\Security\AuthMiddleware;
+use App\Service\AchievementService;
 
 class FavoriteController {
 
@@ -144,9 +145,8 @@ class FavoriteController {
             $game->setFavoriteNumber($game->getFavoritesNumber() + 1);
             $gameRepo->update($game);
 
-            // TODO: Implement the Achievement service to unlock the corresponding achievement
-            // $achievementService = new AchievementService();
-            // $achievementService->checkFavoriteAchievements($userId,$gameId, "add");
+             $achievementService = new AchievementService();
+             $achievementService->checkFavoriteAchievements($userId,$gameId, "add");
 
             http_response_code(201); // Created
             echo json_encode(["message" => "Jeu ajouté au favoris avec succès"]);
@@ -211,9 +211,8 @@ class FavoriteController {
             $game->setFavoriteNumber(max(0, $game->getFavoritesNumber() - 1) );
             $gameRepo->update($game);
 
-            // TODO: Implement the AchievementService to unlock the corresponding Achievement
-            // $achievementService = new AchievementService();
-            // $achievementService->checkFavoriteAchievements($userId,$gameId, "delete");
+             $achievementService = new AchievementService();
+             $achievementService->checkFavoriteAchievements($userId,$gameId, "delete");
 
             http_response_code(200);
             echo json_encode(["message" => "Jeu retiré de vos favoris avec succès"]);
