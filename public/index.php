@@ -112,10 +112,6 @@ switch ($request) {
         }
         break;
 
-    case "/logout" :
-        // TODO: Implement the authentication logic (logout.php)
-        break;
-
     default:
         http_response_code(404);
 }
