@@ -41,8 +41,8 @@ class UserController {
                 "id" => $user->getId(),
                 "username" => $user->getUsername(),
                 "role" => $user->getUserRole()->value,
-                "dateJoined" => $user->getDateJoined() ? $user->getDateJoined()->format('Y-m-d H:i:s') : null,
-                "lastLogin" => $user->getLastLogin() ? $user->getLastLogin()->format('Y-m-d H:i:s') : null,
+                "dateJoined" => $user->getDateJoined() ? $user->getDateJoined()->format('d/m/Y') : null,
+                "lastLogin" => $user->getLastLogin() ? $user->getLastLogin()->format('d/m/Y H:i') : null,
                 "favoritesCount" => $favoritesCount,
                 "achievementsCount" => $unlockedCount
             ];
