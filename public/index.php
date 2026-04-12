@@ -33,9 +33,7 @@ switch ($request) {
     case "/favorites" :
         $favoriteController = new \App\Controller\FavoriteController();
         if ($method == "GET") {
-            // Return all the favorites of the user
-            // TODO: Implement the return of all favorites related to a user id (Seperate the backend code from favoriteList.php)
-            // Check if connected (use JWT) and if himself, else return an error
+            $favoriteController->get();
         } elseif ($method == "POST" ) {
             $favoriteController->post();
         } elseif ($method == "DELETE" ) {
