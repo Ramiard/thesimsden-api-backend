@@ -21,6 +21,15 @@ switch ($request) {
         }
         break;
 
+    case "/users" :
+        if ($method == "GET") {
+            $userController = new \App\Controller\UserController();
+            $userController->getAll();
+        } else {
+            http_response_code(405);
+        }
+        break;
+
     case "/users/role" :
         if ($method == "PATCH") {
             $userController = new \App\Controller\UserController();

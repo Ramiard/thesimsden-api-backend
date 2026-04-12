@@ -2,11 +2,59 @@
 namespace App\Controller;
 
 use App\Enum\UserRole;
-use App\Model\UserAccount;
+use App\Repository\AchievementRepository;
 use App\Repository\UserAccountRepository;
+use App\Repository\UserFavoriteRepository;
 use App\Security\AuthMiddleware;
 
 class UserController {
+
+    // [GET] /users
+    // Admin only, used to get infos from all the users (only necessary infos)
+    public function getAll() : void {
+        // Check that the user is admin
+        if (!AuthMiddleware::is_admin()) {
+            http_response_code(403);
+            echo json_encode(["error" => "Accès réservé aux administrateurs"]);
+            return;
+        }
+        // Get all repositories
+        $userRepo = new UserAccountRepository();
+        $favoriteRepo = new UserFavoriteRepository();
+        $achievementRepo = new AchievementRepository();
+
+        $users = $userRepo->findAll();
+        $usersList = []; // json_encode forces us to make another list because he can't access object's private attribute
+
+        foreach ($users as $user) {
+            // Count the favorites
+            $favoritesCount = $favoriteRepo->countByUserId($user->getId());
+
+            // Count the unlocked achievements
+            $achievements = $achievementRepo->findAllWithUserProgress($user->getId());
+            $unlockedCount = 0;
+            foreach ($achievements as $achievement) {
+                if ($achievement->getUnlockedAt() !== null) $unlockedCount++;
+            }
+
+            $usersList[] = [
+                "id" => $user->getId(),
+                "username" => $user->getUsername(),
+                "role" => $user->getUserRole()->value,
+                "dateJoined" => $user->getDateJoined() ? $user->getDateJoined()->format('Y-m-d H:i:s') : null,
+                "lastLogin" => $user->getLastLogin() ? $user->getLastLogin()->format('Y-m-d H:i:s') : null,
+                "favoritesCount" => $favoritesCount,
+                "achievementsCount" => $unlockedCount
+            ];
+        }
+
+        http_response_code(200);
+        echo json_encode([
+                "message" => "Recupération de " . count($usersList) . " utilisateurs effectuée avec succès",
+                "users" => $usersList
+            ]);
+
+    }
 
     // [PATCH] /users/role?id=...
     public function patchRole() : void {
