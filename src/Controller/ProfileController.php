@@ -62,7 +62,7 @@ class ProfileController {
                 'price' => number_format($game->getPrice(), 2, ',', ' ') . ' €',
                 'playtime' => $userFavorite->getPlaytimeHours() . 'H',
                 'favorites' => $game->getFavoritesNumber(),
-                'image' => '../' . $game->getImageHeroPath()
+                'image' => $game->getImageHeroPath()
             ];
         }
         // Keep only the last 4 favorites (more recent ones)
