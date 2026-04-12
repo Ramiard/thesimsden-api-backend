@@ -43,6 +43,15 @@ switch ($request) {
         }
         break;
 
+    case "/achievements" :
+        $achievementController = new \App\Controller\AchievementController();
+        if ($method == "GET") {
+            $achievementController->get();
+        } else {
+            http_response_code(405);
+        }
+        break;
+
     case "/achievements/motherlode" :
         $achievementController = new \App\Controller\AchievementController();
         if ($method == "POST") {
