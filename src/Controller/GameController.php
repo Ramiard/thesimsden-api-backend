@@ -12,6 +12,7 @@ use App\Repository\GamePegiDescriptorRepository;
 use App\Repository\GameRepository;
 use App\Repository\PegiDescriptorRepository;
 use App\Security\AuthMiddleware;
+use App\Service\AchievementService;
 use MongoDB\Driver\Exception\CommandException;
 
 class GameController {
@@ -351,9 +352,8 @@ class GameController {
                 $pdo->commit();
 
                 // If not already done, unlock the achievement "Disque Additionnel"
-                // TODO: Implement the AchievementService to unlock "Disque Additionnel"
-                // $achievementService = new AchievementService();
-                // $achievementService->unlockSpecificAchievement((int)$_SESSION['userId'], "Disque Additionnel");
+                $achievementService = new AchievementService();
+                $achievementService->unlockSpecificAchievement(AuthMiddleware::get_user_id(), "Disque Additionnel");
 
                 http_response_code(201); // Created
                 echo json_encode([

@@ -44,9 +44,18 @@ switch ($request) {
         break;
 
     case "/achievements" :
+        $achievementController = new \App\Controller\AchievementController();
+        if ($method == "GET") {
+            $achievementController->get();
+        } else {
+            http_response_code(405);
+        }
+        break;
+
+    case "/achievements/motherlode" :
+        $achievementController = new \App\Controller\AchievementController();
         if ($method == "POST") {
-            // Unlock the achievement for the user
-            // TODO: Implement the unlock of the motherlode achievement for the user (Seperate the backend code from unlockMotherlode.php)
+            $achievementController->unlockMotherlode();
         } else {
             http_response_code(405);
         }
@@ -101,10 +110,6 @@ switch ($request) {
         } else {
             http_response_code(405);
         }
-        break;
-
-    case "/logout" :
-        // TODO: Implement the authentication logic (logout.php)
         break;
 
     default:
