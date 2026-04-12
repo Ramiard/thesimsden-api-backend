@@ -77,7 +77,6 @@ class AchievementService {
         if ($action === 'add') {
             $favoriteCount = $this->userFavoriteRepository->countByUserId($idUser);
             // Start unlocking achievement by quantity threshold
-            // Start unlocking achievement by quantity threshold
             if ($favoriteCount >= 20) {
                 $this->checkAndUnlock($idUser, $userAchievements, "Fanatique");
             }
