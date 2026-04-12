@@ -4,7 +4,6 @@ use App\Database\DatabaseConnection;
 use App\Model\Achievement;
 use DateTime;
 use PDO;
-use DateTime;
 
 class AchievementRepository {
     // ATTRIBUTES
