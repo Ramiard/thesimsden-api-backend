@@ -43,10 +43,10 @@ switch ($request) {
         }
         break;
 
-    case "/achievements" :
+    case "/achievements/motherlode" :
+        $achievementController = new \App\Controller\AchievementController();
         if ($method == "POST") {
-            // Unlock the achievement for the user
-            // TODO: Implement the unlock of the motherlode achievement for the user (Seperate the backend code from unlockMotherlode.php)
+            $achievementController->unlockMotherlode();
         } else {
             http_response_code(405);
         }
