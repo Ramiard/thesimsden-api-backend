@@ -9,14 +9,13 @@ $method = $_SERVER["REQUEST_METHOD"];
 
 switch ($request) {
     case "/profile" :
+        $profileController = new \App\Controller\ProfileController();
         if ($method == "GET") {
-            // Will return his self profile
-            // TODO: Implement the return of the current user profile (Separate the backend code from profile.php)
-            // If not connected (use JWT), will return 401 Forbidden with {"error": "Non authentifié"}
+            $profileController->get();
         } elseif ($method == "DELETE") {
-            // Will delete the selected profile
-            // TODO: Implement the deletion of the selected profile (Seperate the backend code from globalDashboard.php)
-            // IF not admin, not connected (use JWT) or himself, will return an error
+            $profileController->delete();
+        } elseif ($method == "PATCH") {
+            $profileController->patch();
         } else {
             http_response_code(405);
         }
@@ -24,9 +23,8 @@ switch ($request) {
 
     case "/users/role" :
         if ($method == "PATCH") {
-            // Change the role of the user
-            // TODO: Implement the change of the user role (Separate the backend code from globalDashboard.php)
-            // IF not admin, not connected (use JWT) or himself , will return an error
+            $userController = new \App\Controller\UserController();
+            $userController->patchRole();
         } else {
             http_response_code(405);
         }
@@ -60,30 +58,37 @@ switch ($request) {
         break;
 
     case "/games" :
+        $gameController = new \App\Controller\GameController();
         if ($method == "GET") {
-            // Check if we want to get 1 game of all of them
-            if (isset($_GET['id']) && filter_var($_GET['id'], FILTER_VALIDATE_INT)) {
-                // TODO: Implement the return of a specific Game (GameRepository -> findById() )
-                http_response_code(200);
-            } else {
-                // TODO: Implement the return of all the Game (GameRepository -> findAll() )
-                http_response_code(200);
-            }
+            $gameController->get();
         } elseif ($method == "POST") {
-            // If it's a POST request, we try to create an Game
-            // TODO: Implement the creation of a Game (Separate the backend code that is on gameDashboard.php)
+            $gameController->post();
         } elseif ($method == "DELETE") {
-            // If it's a DELETE request, we try to delete an Game
-            if (isset($_GET['id']) && filter_var($_GET['id'], FILTER_VALIDATE_INT)) {
-                // TODO: Implement the deletion of an Game (Separate the backend code that is on globalDashboard.php)
-            }
+            $gameController->delete();
+        } else {
+            http_response_code(405);
+        }
+        break;
+
+    case "/auth/me" :
+        if ($method == "GET") {
+            $authController = new \App\Controller\AuthController();
+            $authController->me();
+        } else {
+            http_response_code(405);
+        }
+        break;
+
+    case "/auth/refresh" :
+        if ($method == "GET") {
+            $authController = new \App\Controller\AuthController();
+            $authController->refresh();
         } else {
             http_response_code(405);
         }
         break;
 
     case "/login" :
-        // TODO: Implement the authentication logic (login.php)
         if ($method == "POST") {
             // Call the AuthController to proccess the login
             $authController = new \App\Controller\AuthController();

@@ -28,6 +28,11 @@ RUN cp "${PHP_INI_DIR}/php.ini-production" "${PHP_INI_DIR}/php.ini"
 RUN echo "log_errors = On" >> "${PHP_INI_DIR}/php.ini"
 RUN echo "error_log = /var/log/apache2/error.log" >> "${PHP_INI_DIR}/php.ini"
 
+# Change the upload_max_filesize, post_max_size and max_file_uploads to allow larger file uploads (for game images)
+RUN sed -ri -e 's!upload_max_filesize = 2M!upload_max_filesize = 10M!g' "${PHP_INI_DIR}/php.ini"
+RUN sed -ri -e 's!post_max_size = 8M!post_max_size = 50M!g' "${PHP_INI_DIR}/php.ini"
+RUN sed -ri -e 's!max_file_uploads = 20!max_file_uploads = 20!g' "${PHP_INI_DIR}/php.ini"
+
 # Copy our src/ and public/ folders to the container
 COPY src/ /var/www/html/src/
 COPY public/ /var/www/html/public/
