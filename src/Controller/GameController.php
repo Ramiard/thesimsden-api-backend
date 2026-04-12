@@ -143,9 +143,9 @@ class GameController {
 
             // Delete hero and title images
             $titlePicPath = $baseRoot . $game->getImageTitlePath();
-            $heroTitlePath = $baseRoot . $game->getImageHeroPath();
+            $heroPicPath = $baseRoot . $game->getImageHeroPath();
             if (file_exists($titlePicPath)) unlink($titlePicPath);
-            if (file_exists($heroTitlePath)) unlink ($heroTitlePath);
+            if (file_exists($heroPicPath)) unlink ($heroPicPath);
 
             // Delete game's medias
             $gameMediaRepo = new GameMediaRepository();
