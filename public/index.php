@@ -7,6 +7,19 @@ header("Content-Type: application/json; charset=UTF-8");
 $request = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
 $method = $_SERVER["REQUEST_METHOD"];
 
+// SUB ROUTER FOR THE REFERENCES
+if (str_starts_with($request, "/reference")) {
+    if ($method !== "GET") {
+        http_response_code(405);
+        echo json_encode(["error" => "Méthode HTTP non authorisée pour les références"]);
+        return;
+    }
+    $referenceController = new \App\Controller\ReferenceController();
+    $endpoint = substr($request, strlen("/reference/"));
+    $referenceController->referenceRouter($endpoint);
+    return;
+}
+
 switch ($request) {
     case "/profile" :
         $profileController = new \App\Controller\ProfileController();
