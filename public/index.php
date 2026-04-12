@@ -31,18 +31,15 @@ switch ($request) {
         break;
 
     case "/favorites" :
+        $favoriteController = new \App\Controller\FavoriteController();
         if ($method == "GET") {
             // Return all the favorites of the user
             // TODO: Implement the return of all favorites related to a user id (Seperate the backend code from favoriteList.php)
             // Check if connected (use JWT) and if himself, else return an error
         } elseif ($method == "POST" ) {
-            // Add the selected game to the user favorites
-            // TODO: Implement the add of the game as favorite to the related user id (Seperate the backend code from favorite.php)
-            // Check if connected (use JWT), not already in favorite else return error
+            $favoriteController->post();
         } elseif ($method == "DELETE" ) {
-            // Remove the selected game from the user favorites
-            // TODO: Implement the add of the game as favorite to the related user id (Seperate the backend code from favorite.php)
-            // Check if connected (use JWT), is in favorite else return error
+            $favoriteController->delete();
         } else {
             http_response_code(405);
         }
