@@ -113,6 +113,10 @@ class AuthController {
                 $profilePicPath = $profilePicRepository->findById(1)->getPicturePath();
             }
 
+            // Update the "last_loging" field in the DB
+            $userAccount->setLastLogin(new \DateTime());
+            $userRepository->update($userAccount);
+
             http_response_code(200);
             echo json_encode([
                 "message" => "Connexion réussie",
