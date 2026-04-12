@@ -10,6 +10,69 @@ use App\Security\AuthMiddleware;
 
 class FavoriteController {
 
+    // [GET] /favorites?detailed='true|false'&userId=...
+    // Allow to get only favorites Ids or with details can also ask for a specific user
+    public function get() : void {
+        if (!AuthMiddleware::is_connected()) {
+            http_response_code(401); // Unauthorized
+            echo json_encode(["error" => "Authentification requise"]);
+            return;
+        }
+
+        // Look if we want to get for the current user or for a provided one
+        $targetId = (isset($_GET['userId']) && filter_var($_GET['userId'], FILTER_VALIDATE_INT))
+            ? (int)$_GET['userId'] : AuthMiddleware::get_user_id();
+
+        // Check that the user exists
+        $userRepo = new UserAccountRepository();
+        $user = $userRepo->findById($targetId);
+        if ($user === null) {
+            http_response_code(400);
+            echo json_encode(["error" => "Requête invalide"]);
+            return;
+        }
+
+        // Look the detail mode (false = only id | true = game details)
+        $detailed = isset($_GET['detailed']) && $_GET['detailed'] === 'true';
+
+        $favoriteRepo = new UserFavoriteRepository();
+        $favorites = $favoriteRepo->findAllByUserId($targetId);
+        $favoritesList = [];
+
+        // If detailed is false, SIMPLE MODE (only give a list of games id)
+        if (!$detailed) {
+            foreach ($favorites as $favorite) {
+                $favoritesList[] = $favorite->getIdGame();
+            }
+        } else {
+            // DETAILED MODE (give details for each game)
+            $gameRepo = new GameRepository();
+            foreach ($favorites as $favorite) {
+                $game = $gameRepo->findById($favorite->getIdGame());
+
+                if ($game !== null) {
+                    $favoritesList[] = [
+                        "id" => $game->getId(),
+                        "title" => $game->getGameName(),
+                        "description" => $game->getGameDesc(),
+                        "type" => $game->getGameType()->value,
+                        "price" => $game->getPrice(),
+                        "image" => $game->getImageHeroPath(),
+                        "playtime" => $favorite->getPlaytimeHours(),
+                        "addedDate" => $favorite->getDateAdded()?->format('d/m/Y') ?? '--/--/----'
+                    ];
+                }
+            }
+        }
+
+        // Everything's good
+        http_response_code(200);
+        echo json_encode([
+            "message" => "Liste des favoris pour l'utilisateur [ID: " . $user->getId() . "] récupérée avec succès. DETAILED = " . ($detailed ? 'true' : 'false'),
+            "favorites" => $favoritesList
+        ]);
+    }
+
     // [POST] /favorites
     // Allow to add a favorite, need to send "gameId" and "playtimeHours" in JSON body
     public function post() : void {
