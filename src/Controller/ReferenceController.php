@@ -70,7 +70,10 @@ class ReferenceController {
         $parsedProfilePics = [];
         if (!empty($profilePics)) {
             foreach ($profilePics as $profilePic) {
-                $parsedProfilePics[] = $profilePic->getPicturePath();
+                $parsedProfilePics[] = [
+                    "id" => $profilePic->getId(),
+                    "picture" => $profilePic->getPicturePath()
+                ];
             }
         }
         http_response_code(200);
