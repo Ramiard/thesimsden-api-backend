@@ -27,6 +27,7 @@ services:
       - MARIADB_USER=${MARIADB_USER}
       - MARIADB_PASSWORD=${MARIADB_PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
+      - PHP_TIMEZONE=${PHP_TIMEZONE}
     volumes:
       - ./src:/var/www/html/src
       - ./public:/var/www/html/public
