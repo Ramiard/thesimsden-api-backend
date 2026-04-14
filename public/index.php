@@ -3,6 +3,8 @@
 require_once __DIR__ . "/../vendor/autoload.php";
 
 header("Content-Type: application/json; charset=UTF-8");
+// Set the TimeZone to use
+date_default_timezone_set(getenv('PHP_TIMEZONE') ?: 'Europe/Paris');
 // Get the request and parse the URI and method
 $request = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
 $method = $_SERVER["REQUEST_METHOD"];
