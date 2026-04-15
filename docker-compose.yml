@@ -31,7 +31,7 @@ services:
     volumes:
       - ./src:/var/www/html/src
       - ./public:/var/www/html/public
-      - api_uploads:/var/www/html/public/img/games
+      - api_uploads:/var/www/html/public/img/games:rw
     networks:
       - theSimsDen-backend
       - theSimsDen-frontend
