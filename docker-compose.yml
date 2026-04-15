@@ -4,6 +4,14 @@ services:
     image: thesimsden-mariadb-image
     build:
       context: ./database/
+    deploy:
+        resources:
+            limits:
+              cpus: '0.50'
+              memory: 512M
+            reservations:
+              cpus: '0.10'
+              memory: 256M
     environment:
       - MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
       - MARIADB_DATABASE=${MARIADB_DATABASE}
@@ -12,6 +20,12 @@ services:
       - MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=${MARIADB_ALLOW_EMPTY_ROOT_PASSWORD}
       - MARIADB_RANDOM_ROOT_PASSWORD=${MARIADB_RANDOM_ROOT_PASSWORD}
       - MARIADB_AUTO_UPGRADE=${MARIADB_AUTO_UPGRADE}
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     volumes:
       - mariadb_data:/var/lib/mysql
     networks:
@@ -21,6 +35,16 @@ services:
     container_name: theSimsDen-backend
     build:
       context: ./
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+        resources:
+            limits:
+              cpus: '0.50'
+              memory: 256M
+            reservations:
+              cpus: '0.10'
+              memory: 128M
     environment:
       - DATABASE_HOST=${DATABASE_HOST}
       - MARIADB_DATABASE=${MARIADB_DATABASE}
@@ -28,15 +52,20 @@ services:
       - MARIADB_PASSWORD=${MARIADB_PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
       - PHP_TIMEZONE=${PHP_TIMEZONE}
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost/reference/game-types" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     volumes:
-      - ./src:/var/www/html/src
-      - ./public:/var/www/html/public
-      - api_uploads:/var/www/html/public/img/games
+      - api_uploads:/var/www/html/public/img/games:rw
     networks:
       - theSimsDen-backend
       - theSimsDen-frontend
     depends_on:
-      - database
+      database:
+        condition: service_healthy
+
 
 volumes:
   mariadb_data:
