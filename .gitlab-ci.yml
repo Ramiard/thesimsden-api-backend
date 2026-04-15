@@ -1,4 +1,5 @@
 stages:
+  - test
   - build
   - deploy
 
@@ -7,7 +8,52 @@ variables:
   IMAGE_API: $CI_REGISTRY_IMAGE/api:latest
   IMAGE_DB: $CI_REGISTRY_IMAGE/db:latest
 
-# |1| Build and push to the GitLab registry
+# |1| Code quality and API tests
+test_code_quality:
+  stage: test
+  tags:
+    - debian-dev
+  script:
+    # Parcours each PHP file and checks for syntax errors (Parse error)
+    - echo "Checking PHP syntax \:"
+    # We use a temp PHP container to check the syntax of all PHP files in src and public folders
+    - docker run --rm -v $(pwd):/app -w /app php:8.2-cli bash -c "for f in \$(find src public -name '*.php'); do php -l \$f || exit 1; done"
+  only:
+    - dev
+
+test_api:
+  stage: test
+  tags:
+    - debian-dev
+  script:
+    # Run API tests using a temporary container with the built image
+    - echo "Running API tests \:"
+    # We start in background the docker compose at the root of the thesimsden-api-backend to run the tests
+    - docker compose up -d --build database backend
+    # We wait a few seconds to let the containers start and be ready to accept connections (healthcheks ...)
+    - sleep 15
+
+    # Do the test, we check if the API is responding with a 200 status code on the /reference/game-types endpoint
+    # we store the result in a variable to check it later
+    - HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost/reference/game-types)
+
+    # We down the test containers to clean up the environment for the next jobs
+    - docker compose down -v
+
+    # We now check the test result, if it's not 200, we fail the test job (exit 1)
+    - |
+      if [ "$HTTP_STATUS" -eq 200 ]; then
+        echo "Test succeed: The API answer $HTTP_STATUS"
+        exit 0
+      else
+        echo "Test failed: the API answer $HTTP_STATUS"
+        exit 1
+      fi
+
+  only:
+    - dev
+
+# |2| Build and push to the GitLab registry
 build_images:
   stage: build
   tags:
@@ -27,7 +73,7 @@ build_images:
   only:
     - dev
 
-# |2| Deployment
+# |3| Deployment
 deploy_backend:
   stage: deploy
   tags:
