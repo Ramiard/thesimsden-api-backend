@@ -21,6 +21,8 @@ services:
     container_name: theSimsDen-backend
     build:
       context: ./
+    security_opt:
+      - no-new-privileges:true
     environment:
       - DATABASE_HOST=${DATABASE_HOST}
       - MARIADB_DATABASE=${MARIADB_DATABASE}
@@ -30,7 +32,6 @@ services:
       - PHP_TIMEZONE=${PHP_TIMEZONE}
     volumes:
       - ./src:/var/www/html/src
-      - ./public:/var/www/html/public
       - api_uploads:/var/www/html/public/img/games:rw
     networks:
       - theSimsDen-backend
