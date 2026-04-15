@@ -16,7 +16,7 @@ RUN a2enmod rewrite
 # Update the apache configuration to use the new document root (using sed to replace the default document root with the new one)
 RUN sed -ri -e 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/*.conf && \
     sed -ri -e 's!/var/www/!/var/www/html/public!g' /etc/apache2/apache2.conf && \
-    sed -ri -e 's!<Directory /var/www/html/public>!<Directory /var/www/html/public>\n\tAllowOverride All!g' /etc/apache2/apache2.conf
+    sed -i '/<Directory \/var\/www\/html\/public>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
 
 # Activate the php logging to the apache error log (to be able to see php errors in the apache logs)
 ENV PHP_INI_DIR=/usr/local/etc/php
