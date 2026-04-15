@@ -28,6 +28,7 @@ test_api:
   script:
     # Run API tests using a temporary container with the built image
     - echo "Running API tests \:"
+    - cp .env.example .env # We need the .env file to run the API, we can use the example one since we will override the database connection variables with the ones in the docker-compose file
     # We start in background the docker compose at the root of the thesimsden-api-backend to run the tests
     - docker compose up -d --build database backend
     # We wait a few seconds to let the containers start and be ready to accept connections (healthcheks ...)
@@ -35,7 +36,13 @@ test_api:
 
     # Do the test, we check if the API is responding with a 200 status code on the /reference/game-types endpoint
     # we store the result in a variable to check it later
-    - HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost/reference/game-types)
+    - |
+      HTTP_STATUS=$(docker run --rm \
+        --network="network-thesimsden-api_frontend" \
+        curlimages/curl -s -o /dev/null -w "%{http_code}" \
+        http://backend/reference/game-types)
+      
+      echo "The API answered with the code : $HTTP_STATUS"
 
     # We down the test containers to clean up the environment for the next jobs
     - docker compose down -v
