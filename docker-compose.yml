@@ -4,6 +4,14 @@ services:
     image: thesimsden-mariadb-image
     build:
       context: ./database/
+    deploy:
+        resources:
+            limits:
+              cpus: '0.50'
+              memory: 512M
+            reservations:
+              cpus: '0.10'
+              memory: 256M
     environment:
       - MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
       - MARIADB_DATABASE=${MARIADB_DATABASE}
@@ -23,6 +31,14 @@ services:
       context: ./
     security_opt:
       - no-new-privileges:true
+    deploy:
+        resources:
+            limits:
+              cpus: '0.50'
+              memory: 256M
+            reservations:
+              cpus: '0.10'
+              memory: 128M
     environment:
       - DATABASE_HOST=${DATABASE_HOST}
       - MARIADB_DATABASE=${MARIADB_DATABASE}
@@ -31,7 +47,6 @@ services:
       - JWT_SECRET=${JWT_SECRET}
       - PHP_TIMEZONE=${PHP_TIMEZONE}
     volumes:
-      - ./src:/var/www/html/src
       - api_uploads:/var/www/html/public/img/games:rw
     networks:
       - theSimsDen-backend
