@@ -1,0 +1,52 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  # URL the image in the GitLab Container Registry
+  IMAGE_API: $CI_REGISTRY_IMAGE/api:latest
+  IMAGE_DB: $CI_REGISTRY_IMAGE/db:latest
+
+# |1| Build and push to the GitLab registry
+build_images:
+  stage: build
+  tags:
+    - debian-dev  # Runner tag
+  script:
+    # Log in to the GitLab registry with CI automated variables
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+    # Build and push the API image using the Dockerfile at the project root
+    - docker build -t $IMAGE_API .
+    - docker push $IMAGE_API
+
+    # Build and push the DB image using the Dockerfile in the database folder
+    - cd database/
+    - docker build -t $IMAGE_DB .
+    - docker push $IMAGE_DB
+  only:
+    - dev
+
+# |2| Deployment
+deploy_backend:
+  stage: deploy
+  tags:
+    - debian-dev
+  script:
+    # Move to the folder where the global docker-compose file is located
+    # This folder must contain docker-compose.dev.yml and .env files
+    - cd /opt/thesimsden
+
+    # Log in to the registry to pull the image
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+    # Pull the new images that were just pushed
+    - docker compose -f docker-compose.dev.yml pull database backend
+
+    # Restart containers and let Docker Compose recreate those with updated images
+    - docker compose -f docker-compose.dev.yml up -d database backend
+
+    # Clean up old images to avoid filling up server disk space
+    - docker image prune -f
+  only:
+    - dev # This job only runs when pushing to the dev branch
