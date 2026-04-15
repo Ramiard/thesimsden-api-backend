@@ -106,4 +106,6 @@ volumes:
 
 networks:
   theSimsDen-backend:
+    name: network-thesimsden-api_database
   theSimsDen-frontend:
+    name: network-thesimsden-api_frontend
