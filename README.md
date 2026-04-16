@@ -26,7 +26,7 @@ This repository contains the REST API of the **TheSimsDen** project, developed i
 The base project **TheSimsDen** is a web application that shows a catalog of Sims games and allows users to create accounts, manage their profiles, and interact with content
 It was originally running in full PHP (backend + frontend), but we separated frontend and backend into two repositories to follow modern web development and containerization best practices
 
-This project was made by AMIARD Renaud who was in charge of the Back-End and database part of the project, and LEFEBVRE Nino who was in charge of the translation PHP -> HTML and the data display with the API.
+This project was made by AMIARD Renaud who was in charge of adapting the Back-End and database part of the project, and LEFEBVRE Nino who was in charge of the translation PHP -> HTML and the data display with the API.
 
 The API is:
 - **Stateless**: each request is autonomous and does not depend on server-side session state
