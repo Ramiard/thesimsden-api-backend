@@ -1,0 +1,105 @@
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  # URL the image in the GitLab Container Registry
+  IMAGE_API: $CI_REGISTRY_IMAGE/api:latest
+  IMAGE_DB: $CI_REGISTRY_IMAGE/db:latest
+
+# |1| Code quality and API tests
+test_code_quality:
+  stage: test
+  tags:
+    - debian-prod
+  script:
+    # Parcours each PHP file and checks for syntax errors (Parse error)
+    - echo "Checking PHP syntax \:"
+    # We use a temp PHP container to check the syntax of all PHP files in src and public folders
+    - docker run --rm -v $(pwd):/app -w /app php:8.5-cli bash -c "for f in \$(find src public -name '*.php'); do php -l \$f || exit 1; done"
+  only:
+    - main
+
+test_api:
+  stage: test
+  tags:
+    - debian-prod
+  script:
+    # Run API tests using a temporary container with the built image
+    - echo "Running API tests \:"
+    - cp .env.example .env # We need the .env file to run the API, we can use the example one since we will override the database connection variables with the ones in the docker-compose file
+    # We start in background the docker compose at the root of the thesimsden-api-backend to run the tests
+    - docker compose up -d --build database backend
+    # We wait a few seconds to let the containers start and be ready to accept connections (healthcheks ...)
+    - sleep 15
+
+    # Do the test, we check if the API is responding with a 200 status code on the /reference/game-types endpoint
+    # we store the result in a variable to check it later
+    - |
+      HTTP_STATUS=$(docker run --rm \
+        --network="network-thesimsden-api_frontend" \
+        curlimages/curl -s -o /dev/null -w "%{http_code}" \
+        http://backend/reference/game-types)
+      
+      echo "The API answered with the code : $HTTP_STATUS"
+
+    # We down the test containers to clean up the environment for the next jobs
+    - docker compose down -v
+
+    # We now check the test result, if it's not 200, we fail the test job (exit 1)
+    - |
+      if [ "$HTTP_STATUS" -eq 200 ]; then
+        echo "Test succeed: The API answer $HTTP_STATUS"
+        exit 0
+      else
+        echo "Test failed: the API answer $HTTP_STATUS"
+        exit 1
+      fi
+
+  only:
+    - main
+
+# |2| Build and push to the GitLab registry
+build_images:
+  stage: build
+  tags:
+    - debian-prod  # Runner tag
+  script:
+    # Log in to the GitLab registry with CI automated variables
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+    # Build and push the API image using the Dockerfile at the project root
+    - docker build -t $IMAGE_API .
+    - docker push $IMAGE_API
+
+    # Build and push the DB image using the Dockerfile in the database folder
+    - cd database/
+    - docker build -t $IMAGE_DB .
+    - docker push $IMAGE_DB
+  only:
+    - main
+
+# |3| Deployment
+deploy_backend:
+  stage: deploy
+  tags:
+    - debian-prod
+  script:
+    # Move to the folder where the global docker-compose file is located
+    # This folder must contain docker-compose.prod.yml and .env files
+    - cd /opt/thesimsden
+
+    # Log in to the registry to pull the image
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+    # Pull the new images that were just pushed
+    - docker compose -f docker-compose.prod.yml pull database backend
+
+    # Restart containers and let Docker Compose recreate those with updated images
+    - docker compose -f docker-compose.prod.yml up -d database backend
+
+    # Clean up old images to avoid filling up server disk space
+    - docker image prune -f
+  only:
+    - main # This job only runs when pushing to the main branch

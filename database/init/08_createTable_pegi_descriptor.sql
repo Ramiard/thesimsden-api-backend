@@ -1,0 +1,4 @@
+﻿CREATE TABLE pegi_descriptor (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    label VARCHAR(50) UNIQUE NOT NULL
+);
