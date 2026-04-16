@@ -12,19 +12,19 @@ variables:
 test_code_quality:
   stage: test
   tags:
-    - debian-dev
+    - debian-prod
   script:
     # Parcours each PHP file and checks for syntax errors (Parse error)
     - echo "Checking PHP syntax \:"
     # We use a temp PHP container to check the syntax of all PHP files in src and public folders
     - docker run --rm -v $(pwd):/app -w /app php:8.2-cli bash -c "for f in \$(find src public -name '*.php'); do php -l \$f || exit 1; done"
   only:
-    - dev
+    - main
 
 test_api:
   stage: test
   tags:
-    - debian-dev
+    - debian-prod
   script:
     # Run API tests using a temporary container with the built image
     - echo "Running API tests \:"
@@ -58,13 +58,13 @@ test_api:
       fi
 
   only:
-    - dev
+    - main
 
 # |2| Build and push to the GitLab registry
 build_images:
   stage: build
   tags:
-    - debian-dev  # Runner tag
+    - debian-prod  # Runner tag
   script:
     # Log in to the GitLab registry with CI automated variables
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
@@ -78,28 +78,28 @@ build_images:
     - docker build -t $IMAGE_DB .
     - docker push $IMAGE_DB
   only:
-    - dev
+    - main
 
 # |3| Deployment
 deploy_backend:
   stage: deploy
   tags:
-    - debian-dev
+    - debian-prod
   script:
     # Move to the folder where the global docker-compose file is located
-    # This folder must contain docker-compose.dev.yml and .env files
+    # This folder must contain docker-compose.prod.yml and .env files
     - cd /opt/thesimsden
 
     # Log in to the registry to pull the image
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
     # Pull the new images that were just pushed
-    - docker compose -f docker-compose.dev.yml pull database backend
+    - docker compose -f docker-compose.prod.yml pull database backend
 
     # Restart containers and let Docker Compose recreate those with updated images
-    - docker compose -f docker-compose.dev.yml up -d database backend
+    - docker compose -f docker-compose.prod.yml up -d database backend
 
     # Clean up old images to avoid filling up server disk space
     - docker image prune -f
   only:
-    - dev # This job only runs when pushing to the dev branch
+    - main # This job only runs when pushing to the main branch
