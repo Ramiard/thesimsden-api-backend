@@ -22,7 +22,7 @@
 
 ## 🤔 Project and API Presentation
 
-This repository contains the REST API of the **TheSimsDen** project, developed in **PHP 8.2 Vanilla** (based on the LTS version of the official Docker image `php:8.2-apache`)  
+This repository contains the REST API of the **TheSimsDen** project, developed in **PHP 8.5 Vanilla** (based on the LTS version of the official Docker image `php:8.5-apache`)  
 The base project **TheSimsDen** is a web application that shows a catalog of Sims games and allows users to create accounts, manage their profiles, and interact with content
 It was originally running in full PHP (backend + frontend), but we separated frontend and backend into two repositories to follow modern web development and containerization best practices
 
@@ -73,7 +73,7 @@ docker compose up -d
 ```
 
 This starts:
-- `backend` (PHP 8.2 + Apache)
+- `backend` (PHP 8.5 + Apache)
 - `database` (MariaDB)
 
 ### 🧪 Load Demo Catalog
@@ -145,7 +145,7 @@ cp .env.example .env
 This repository defines two main services:
 
 1. `backend`
-   - base image `php:8.2-apache` (to serve the REST API and execute PHP code)
+   - base image `php:8.5-apache` (to serve the REST API and execute PHP code)
    - exposes the REST API (internal container port 80)
    - installs PDO/PDO MySQL extensions
    - installs Composer dependencies (including `firebase/php-jwt` for JWT handling)

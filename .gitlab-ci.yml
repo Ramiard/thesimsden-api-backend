@@ -17,7 +17,7 @@ test_code_quality:
     # Parcours each PHP file and checks for syntax errors (Parse error)
     - echo "Checking PHP syntax \:"
     # We use a temp PHP container to check the syntax of all PHP files in src and public folders
-    - docker run --rm -v $(pwd):/app -w /app php:8.2-cli bash -c "for f in \$(find src public -name '*.php'); do php -l \$f || exit 1; done"
+    - docker run --rm -v $(pwd):/app -w /app php:8.5-cli bash -c "for f in \$(find src public -name '*.php'); do php -l \$f || exit 1; done"
   only:
     - main
 
