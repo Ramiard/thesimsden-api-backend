@@ -75,7 +75,7 @@ docker compose up -d
 ```
 
 This starts:
-- `backend` (PHP 8.2 + Apache)
+- `backend` (PHP 8.5 + Apache)
 - `database` (MariaDB)
 
 ### 🧪 Load Demo Catalog
@@ -149,7 +149,7 @@ cp .env.example .env
 This repository defines two main services:
 
 1. `backend`
-   - base image `php:8.2-apache` (to serve the REST API and execute PHP code)
+   - base image `php:8.5-apache` (to serve the REST API and execute PHP code)
    - exposes the REST API (internal container port 80)
    - installs PDO/PDO MySQL extensions
    - installs Composer dependencies (including `firebase/php-jwt` for JWT handling)
